@@ -107,8 +107,8 @@ prof.export_chrome_trace("gpu_trace.json")
 | compare 结果 xlsx | `performance_comparison_result_<时间戳>.xlsx` | 仅模式一：msprof-analyze compare 的原始比对结果（含总体/算子/模块/内存/Kernel/通信/API 等 Sheet） |
 | 中间件 JSON | `compare_analysis_result.json` | 各 Sheet 的结构化分析结果，`metadata.comparison` 记录两侧身份，`host_kernel.side_roles` 记录热点左右角色 |
 | HTML 报告 | `compare_analysis_report.html` | 改善亮点/劣化风险双维度可视化报告 |
-| 中文 xlsx | `compare_chinese_result.xlsx` | 中文工作表与热点数据，表头标明基线与比对 |
-| 中文 CSV | `chinese_csv/*.csv` | 数据工作表的独立 CSV |
+| 中文 xlsx | `chinese_xlsx/compare_chinese_result.xlsx` | 中文工作表与热点数据，表头标明基线与比对 |
+| 中文 CSV | `chinese_xlsx/chinese_csv/*.csv` | 数据工作表的独立 CSV |
 
 默认输出目录为 `./compare_output_<时间戳>`，可用 `-o` 自定义。
 
@@ -116,22 +116,35 @@ prof.export_chrome_trace("gpu_trace.json")
 
 ```mermaid
 flowchart TD
-    A[用户输入] --> B{输入类型?}
-    B -- 两份 Prof 数据目录 --> C[模式一: 直比编排<br/>run_compare.py]
-    B -- 已有 compare xlsx --> F[模式二: xlsx 分析<br/>main_analyzer.py]
-    C --> D{msprof-analyze<br/>已安装?}
-    D -- 否 --> D2[pip install msprof-analyze<br/>自动安装] --> E
-    D -- 是 --> E[msprof-analyze compare<br/>生成 performance_comparison_result_*.xlsx]
-    E -- --compare_only 到此为止 --> Z[仅交付 compare xlsx]
-    E --> F
-    F --> G[8 个解析器模块逐 Sheet 解析<br/>总体/算子/模块/内存/<br/>Kernel/通信/API]
-    G --> H[中间件 JSON<br/>compare_analysis_result.json]
-    H --> I[HTML 报告<br/>compare_analysis_report.html<br/>改善亮点 + 劣化风险]
-    H --> J[中文 xlsx<br/>compare_chinese_result.xlsx]
-    J --> K[中文 CSV<br/>chinese_csv/*.csv]
-    I --> L[交付: 定界方向 → 定位瓶颈 → 下钻根因]
+    A(["用户输入"]) --> B{"输入类型?"}
+    B -->|"两份 Prof 路径（-d / -bp）"| C["模式一: 直比编排<br/>run_compare.py"]
+    B -->|"已有 compare 结果 xlsx"| F["模式二: xlsx 分析<br/>main_analyzer.py"]
+
+    C --> C2{"--compare_only?"}
+    C2 -->|"是: 只要原始 xlsx"| D{"msprof-analyze<br/>已安装?"}
+    C2 -->|"否: 默认综合报告"| R["原始 Prof 明细提取<br/>Host 算子 / Device Kernel Top 15 /<br/>单次执行序列（host_kernel.py）"]
+
+    R --> Q{"任一侧 NPU 文本导出<br/>缺 trace_view.json?"}
+    Q -->|"否: 主库或文本齐全"| D
+    Q -->|"是: 跳过 compare，<br/>仅原始明细报告"| M["分析内核 main_analyzer.analyze<br/>（两模式共用）<br/>8 个解析器模块逐 Sheet 解析 11 类表:<br/>总体/算子/模块/通信/内存/Kernel/API<br/>模式一附加原始明细交叉核对"]
+
+    D -->|"否"| D2["pip install msprof-analyze 自动安装<br/>（--skip_install 时改为报错退出）"]
+    D -->|"是"| E["msprof-analyze compare<br/>生成 performance_comparison_result_*.xlsx"]
+    D2 --> E
+    E -->|"--compare_only 到此为止"| Z(["仅交付 compare xlsx"])
+    E --> M
+    F --> M
+    R -->|"原始明细"| M
+
+    M --> H["中间件 JSON<br/>compare_analysis_result.json"]
+    M --> I["HTML 报告<br/>compare_analysis_report.html<br/>改善亮点/劣化风险 + Top 15 与单次执行比对"]
+    M --> J["中文 xlsx<br/>chinese_xlsx/compare_chinese_result.xlsx"]
+    J --> K["中文 CSV<br/>chinese_xlsx/chinese_csv/*.csv"]
+    I --> L(["交付: 定界方向 → 定位瓶颈 → 下钻根因"])
     K --> L
 ```
+
+任一环节缺数据不中断流程：原始明细提取失败且未显式要求（`--host-kernel` 等）时自动降级为纯综合报告；个别 Sheet 缺失（如 MindSpore 无算子/内存比对）由解析器标注原因后继续。
 
 分析遵循综合决策树：先定界方向（计算/通信/调度）→ 再定位瓶颈（Top 算子/模块/Kernel/通信）→ 最后下钻根因（明细、调用栈、Shape、负载均衡）。
 
