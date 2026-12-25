@@ -1,3 +1,23 @@
+// Native controls cannot be drag-selected. Copy their visible label when focused.
+document.addEventListener('copy', event => {
+  const field = document.activeElement;
+  if (!event.clipboardData || !window.getSelection().isCollapsed || !field.matches('button, select')) return;
+  const value = field.matches('button') ? field.innerText :
+    Array.from(field.selectedOptions, option => option.label).join('\n');
+  if (!value.trim()) return;
+  event.clipboardData.setData('text/plain', value.trim());
+  event.preventDefault();
+});
+
+// Dragging across a label should select text without activating the control.
+document.addEventListener('click', event => {
+  const control = event.target.closest('summary, button, label, a, .collapsible');
+  const selection = window.getSelection();
+  if (event.detail && control && selection && !selection.isCollapsed && control.contains(selection.anchorNode)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
 (function () {
   const workbench = document.querySelector('.bw-workbench');
   if (!workbench) return;

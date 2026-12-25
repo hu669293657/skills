@@ -95,7 +95,7 @@
 .rank-cursor { position: absolute; width: 1px; background: #94a3b8; pointer-events: none; }
 .rank-marker { position: absolute; width: 8px; height: 8px; border: 1px solid #0f172a; border-radius: 50%; transform: translate(-50%, -50%); pointer-events: none; }
 .rank-tooltip {
-  position: absolute; z-index: 3; pointer-events: none; max-width: calc(100% - 12px); overflow-wrap: anywhere;
+  position: absolute; z-index: 3; user-select: text; max-width: calc(100% - 12px); overflow-wrap: anywhere;
   padding: 9px 11px; color: #f8fafc; background: #111c2e; border: 1px solid #64748b; border-radius: 7px;
   box-shadow: 0 7px 18px #0008; font-size: 12px; line-height: 1.35; font-variant-numeric: tabular-nums;
 }
@@ -127,6 +127,7 @@
   .rank-tooltip { font-size: 11px; padding: 6px; }
   .rank-tooltip :is(td, th) { padding: 2px 3px; }
 }
+.rank-axis span { position: absolute; white-space: nowrap; font: 12px/1 system-ui, sans-serif; cursor: text; }
 </style>
 
 <section id="rank-timing" class="card rank-panel">
@@ -163,7 +164,8 @@
   </div>
   <div class="rank-legend" data-role="legend"></div>
   <div class="rank-plot" data-role="plot">
-    <canvas data-role="canvas" tabindex="0" aria-label="Rank 走势，左右方向键查看相邻 Rank"></canvas>
+    <canvas title="单击固定提示框以复制数据，再次单击取消固定" data-role="canvas" tabindex="0" aria-label="Rank 走势，左右方向键查看相邻 Rank"></canvas>
+    <div class="rank-axis"></div>
     <div class="rank-cursor" data-role="cursor" hidden></div>
     <div class="rank-marker" data-role="marker" hidden></div>
     <div class="rank-tooltip" data-role="tooltip" hidden></div>

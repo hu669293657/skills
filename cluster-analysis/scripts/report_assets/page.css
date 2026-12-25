@@ -1,3 +1,8 @@
+a[href] { -webkit-user-drag: none; }
+summary, label, button * { -webkit-user-select: text; user-select: text; }
+/* Override the chart renderer's inline selection lock. */
+[_echarts_instance_], [_echarts_instance_] * { -webkit-user-select: text !important; user-select: text !important; }
+[_echarts_instance_] svg text { pointer-events: auto; cursor: text; }
 /* NPU 性能分析报告样式：顶部固定导航 + 自适应正文 + Slate Outline 控件 */
 :root {
   --nav-h: 52px;
@@ -95,7 +100,7 @@ table.tbl tr:hover { background: #334155; }
 
 details.sec { margin: 1.4rem 0; border-radius: .75rem; scroll-margin-top: calc(var(--nav-h) + 12px); }
 details.sec > summary { cursor: pointer; list-style: none; display: flex;
-  align-items: center; user-select: none; padding: .65rem .9rem; }
+  align-items: center; padding: .65rem .9rem; }
 details.sec > summary::-webkit-details-marker { display: none; }
 details.sec > summary h2 { margin: 0; flex: 1; }
 details.sec > summary::before { content: '▾'; color: #38bdf8; font-size: .85rem; margin-right: .55rem; }
@@ -124,7 +129,7 @@ select.ctl { padding-right: 22px; appearance: none; cursor: pointer; }
 .ctl:focus-visible { outline: none; border-color: var(--ctl-accent); box-shadow: 0 0 0 3px var(--ctl-accent-line); }
 .chk { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 7px;
   border: 1px solid var(--ctl-line-soft); border-radius: 999px; background: var(--ctl-soft);
-  cursor: pointer; user-select: none; white-space: nowrap; color: #cbd5e1; font-size: 12px; }
+  cursor: pointer; white-space: nowrap; color: #cbd5e1; font-size: 12px; }
 .chk:hover { border-color: var(--ctl-line-strong); }
 .chk input { accent-color: var(--ctl-accent); margin: 0; cursor: pointer; }
 .chk .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }

@@ -154,11 +154,28 @@
     ctx.setLineDash([]);
   }
 
+  let pinned = false;
+  const axis = canvas.parentElement.querySelector('.rank-axis');
+  // Keep the curves on canvas and render selectable labels at the same coordinates.
+  function axisLabel(value, x, y, maxWidth) {
+    const label = document.createElement('span');
+    label.textContent = value;
+    label.style.color = ctx.fillStyle;
+    label.style.left = x + 'px';
+    label.style.top = (y - 10) + 'px';
+    const shift = ctx.textAlign === 'center' ? '-50%' : ctx.textAlign === 'right' ? '-100%' : '0';
+    const scale = maxWidth ? Math.min(1, maxWidth / ctx.measureText(value).width) : 1;
+    label.style.transformOrigin = ctx.textAlign === 'right' ? 'right' : 'center';
+    label.style.transform = 'translateX(' + shift + ') scaleX(' + scale + ')';
+    axis.append(label);
+  }
+
   function draw() {
     pendingDraw = 0;
     const width = canvas.clientWidth, height = canvas.clientHeight;
     if (width <= bounds.left + 25 || !height) return;
     const scale = window.devicePixelRatio || 1;
+    axis.replaceChildren();
     canvas.width = Math.round(width * scale);
     canvas.height = Math.round(height * scale);
     ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -188,7 +205,7 @@
     peak = hi * step;
     ctx.font = '12px system-ui, sans-serif';
     ctx.fillStyle = '#cbd5e1';
-    ctx.fillText('耗时 (ms)', 10, 17);
+    axisLabel('耗时 (ms)', 10, 17);
     ctx.textAlign = 'right';
     for (let i = lo; i <= hi; i++) {
       const y = plotY(i * step);
@@ -197,15 +214,15 @@
       ctx.moveTo(bounds.left, y);
       ctx.lineTo(bounds.right, y);
       ctx.stroke();
-      ctx.fillText(number.format(i * step), bounds.left - 8, y + 4);
+      axisLabel(number.format(i * step), bounds.left - 8, y + 4);
     }
     ctx.textAlign = 'center';
     const labels = Math.min(count, Math.max(2, Math.floor((bounds.right - bounds.left) / 70)));
     for (let i = 0; i < labels; i++) {
       const pos = start + (labels === 1 ? 0 : Math.round(i * (count - 1) / (labels - 1)));
-      ctx.fillText(ranks[order[pos]], plotX(pos), bounds.bottom + 15, 60);
+      axisLabel(ranks[order[pos]], plotX(pos), bounds.bottom + 15, 60);
     }
-    ctx.fillText('卡号（Rank）', (bounds.left + bounds.right) / 2, height - 6);
+    axisLabel('卡号（Rank）', (bounds.left + bounds.right) / 2, height - 6);
     control('status').textContent = !series.length ? '请选择至少一个 Step 和一项耗时指标。'
       : max === null ? '当前范围内没有所选指标的数据。'
       : `第 ${number.format(start + 1)}–${number.format(start + count)} 张，共 ${number.format(ranks.length)} 张卡`
@@ -218,6 +235,7 @@
   }
 
   function hideHover() {
+    pinned = false;
     hoverPosition = null;
     cursor.hidden = tip.hidden = true;
   }
@@ -255,8 +273,15 @@
   for (const input of metricChecks) input.addEventListener('change', () => refreshSelection(false));
   zoom.addEventListener('change', scheduleDraw);
   pan.addEventListener('input', scheduleDraw);
-  canvas.addEventListener('pointerleave', hideHover);
+  canvas.addEventListener('click', () => {
+    if (pinned) hideHover();
+    else pinned = !tip.hidden;
+  });
+  canvas.parentElement.addEventListener('pointerleave', () => {
+    if (!pinned) hideHover();
+  });
   canvas.addEventListener('pointermove', event => {
+    if (pinned || event.buttons) return;
     if (!count || event.offsetX < bounds.left || event.offsetX > bounds.right
         || event.offsetY < bounds.top || event.offsetY > bounds.bottom) return hideHover();
     const fraction = (event.offsetX - bounds.left) / (bounds.right - bounds.left);

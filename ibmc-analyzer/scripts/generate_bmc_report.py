@@ -252,7 +252,8 @@ ul.plist .s{color:var(--mut);font-size:12px}
 .cluster-strip .name{width:200px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cmp-table td{vertical-align:top}
 .diff-hi{color:#FDE047;font-weight:600}
-.collapsible{cursor:pointer;user-select:none}
+a[href]{-webkit-user-drag:none}
+.collapsible{cursor:pointer;-webkit-user-select:text;user-select:text}
 .collapsible::after{content:' ▾';opacity:.55;color:var(--dim)}
 .collapsible.collapsed::after{content:' ▸';opacity:.55;color:var(--dim)}
 /* ---------- 建议 ---------- */
@@ -295,6 +296,15 @@ function onNav(){
 }
 window.addEventListener('scroll',onNav,{passive:true});
 window.addEventListener('load',onNav);
+// Dragging across a label should select text without activating the control.
+document.addEventListener('click', event => {
+  const control = event.target.closest('summary, button, label, a, .collapsible');
+  const selection = window.getSelection();
+  if (event.detail && control && selection && !selection.isCollapsed && control.contains(selection.anchorNode)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
 document.addEventListener('click',(e)=>{
   const t=e.target.closest('.collapsible');
   if(t){ const body=document.getElementById(t.dataset.target);

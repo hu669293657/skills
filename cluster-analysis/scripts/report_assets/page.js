@@ -1,6 +1,7 @@
 // 顶部导航高亮、章节折叠联动、阅读进度、通用 spec 图表初始化
 (function () {
   window.ECHARTS_TOOLTIP_STYLE = {
+    enterable: true, hideDelay: 350,
     backgroundColor: 'rgba(15,23,42,.96)', borderColor: '#334155', borderWidth: 1,
     textStyle: { color: '#e2e8f0', fontSize: 12 }, padding: [8, 12], extraCssText:
       'border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.4);backdrop-filter:blur(4px)'
@@ -92,7 +93,7 @@
       }
       let chart;
       try {
-        chart = echarts.init(el);
+        chart = echarts.init(el, null, {renderer: 'svg'});
         chart.setOption(window.renderSpec(spec));
         el.__chart = chart;
       } catch {

@@ -1,3 +1,23 @@
+// Native controls cannot be drag-selected. Copy their visible label when focused.
+document.addEventListener('copy', event => {
+  const field = document.activeElement;
+  if (!event.clipboardData || !window.getSelection().isCollapsed || !field.matches('button, select')) return;
+  const value = field.matches('button') ? field.innerText :
+    Array.from(field.selectedOptions, option => option.label).join('\n');
+  if (!value.trim()) return;
+  event.clipboardData.setData('text/plain', value.trim());
+  event.preventDefault();
+});
+
+// Dragging across a label should select text without activating the control.
+document.addEventListener('click', event => {
+  const control = event.target.closest('summary, button, label, a, .collapsible');
+  const selection = window.getSelection();
+  if (event.detail && control && selection && !selection.isCollapsed && control.contains(selection.anchorNode)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
 (() => {
   const menu = document.querySelector('.nav-sidebar');
   const compactMenu = matchMedia('(max-width:1199px)');
@@ -39,7 +59,13 @@
       table.classList.add('compact-table');
     }
     for (const row of dataRows) {
-      Array.from(row.cells).forEach((cell, i) => { cell.dataset.label = labels[i]; });
+      Array.from(row.cells).forEach((cell, i) => {
+        const label = document.createElement('span');
+        label.className = 'cell-label';
+        label.setAttribute('aria-hidden', 'true');
+        label.textContent = labels[i] ?? '';
+        cell.prepend(label);
+      });
     }
   }
 })();

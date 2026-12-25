@@ -19,6 +19,9 @@ def _cs_limit(n_cpus):
 
 
 _CSS = """
+a[href] { -webkit-user-drag: none; }
+summary, label, button * { -webkit-user-select: text; user-select: text; }
+
 :root{--bg:#0d1117;--panel:#161b22;--panel2:#1c2129;--border:#2d3742;--txt:#c9d1d9;
 --muted:#8b949e;--blue:#4a9eff;--red:#d64545;--orange:#d98f00;--green:#2e9e5b;--gray:#6b7280}
 *{box-sizing:border-box;margin:0;padding:0}
@@ -118,6 +121,27 @@ border-top:1px solid var(--border)}
 
 _SPY_JS = """
 <script>
+// Native controls cannot be drag-selected. Copy their visible label when focused.
+document.addEventListener('copy', event => {
+  const field = document.activeElement;
+  if (!event.clipboardData || !window.getSelection().isCollapsed || !field.matches('button, select')) return;
+  const value = field.matches('button') ? field.innerText :
+    Array.from(field.selectedOptions, option => option.label).join('\\n');
+  if (!value.trim()) return;
+  event.clipboardData.setData('text/plain', value.trim());
+  event.preventDefault();
+});
+
+// Dragging across a label should select text without activating the control.
+document.addEventListener('click', event => {
+  const control = event.target.closest('summary, button, label, a, .collapsible');
+  const selection = window.getSelection();
+  if (event.detail && control && selection && !selection.isCollapsed && control.contains(selection.anchorNode)) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
+
 (function(){
 var links=[].slice.call(document.querySelectorAll('nav#toc a'));
 var secs=links.map(function(a){return document.getElementById(a.getAttribute('data-sec'))});

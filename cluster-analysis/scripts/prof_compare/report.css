@@ -1,3 +1,6 @@
+a[href] { -webkit-user-drag: none; }
+summary, label, button * { -webkit-user-select: text; user-select: text; }
+.cell-label { display:none; }
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body { font-family: -apple-system, 'Segoe UI', 'Noto Sans CJK SC', sans-serif; background: #0C0F16; color: #E6EBF4; line-height: 1.6; }
 .container {
@@ -126,9 +129,9 @@ tr:hover td { background: #1A2233; }
     margin:10px 0 16px; border:1px solid #2c3b57;
   }
   .paired-table tbody th { grid-column:1/-1; width:auto; text-align:left; padding:3px 8px; }
-  .paired-table tbody th::before { content:"#"; }
+  .paired-table tbody th > .cell-label { display:inline; }
   .paired-table tbody td { padding:5px 8px; width:auto; max-width:none; text-align:left; white-space:normal; }
-  .paired-table td::before, .event-vertical.split-kernels td::before { content:attr(data-label); display:block; font:500 12px/1.4 'Segoe UI',sans-serif; color:#a6b5c7; }
+  .paired-table td > .cell-label, .event-vertical.split-kernels td > .cell-label { display:block; font:500 12px/1.4 'Segoe UI',sans-serif; color:#a6b5c7; }
   .event-vertical.split-kernels, .event-vertical.split-kernels tbody { display:block; }
   .event-vertical.split-kernels tr { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
   .event-vertical.split-kernels tbody th { grid-column:1/-1; width:auto; }
@@ -147,9 +150,9 @@ tr:hover td { background: #1A2233; }
   }
   .compact-table td, .event-vertical tbody :is(td,th) { padding:5px 8px; text-align:left; }
   .compact-table td:first-child, .event-vertical tbody th { grid-column:1/-1; width:auto; background:#16233a; }
-  .event-vertical td::before, .compact-table td::before { content:attr(data-label); display:block; font:500 12px/1.4 'Segoe UI',sans-serif; color:#a6b5c7; }
+  .event-vertical td > .cell-label, .compact-table td > .cell-label { display:block; font:500 12px/1.4 'Segoe UI',sans-serif; color:#a6b5c7; }
   .event-vertical td[data-delta] { grid-column:1/-1; }
-  .event-vertical td[data-delta]::before { display:inline; margin-right:1em; }
+  .event-vertical td[data-delta] > .cell-label { display:inline; margin-right:1em; }
   .execution-controls label:has(select[data-ctl="name"]), .execution-controls label:has(select[data-ctl="type"]) { width:100%; }
 }
 @media (max-width:640px) {

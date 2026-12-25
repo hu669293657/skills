@@ -1,3 +1,4 @@
+.bw-group button * { -webkit-user-select: text; user-select: text; }
 .bw-severity, .bw-workbench {
   --bw-bg: #111c2e; --bw-surface: #18263b; --bw-line: #354760;
   --bw-text: #edf4ff; --bw-muted: #b5c3d9;

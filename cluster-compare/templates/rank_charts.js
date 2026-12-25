@@ -195,6 +195,7 @@
     }
 
     function hideRank() {
+      pinned = false;
       inspected = null;
       tooltip.hidden = cursor.hidden = marker.hidden = true;
     }
@@ -215,9 +216,26 @@
       draw();
     }
 
+    let pinned = false;
+    const axis = canvas.parentElement.querySelector('.rank-axis');
+    // Keep the curves on canvas and render selectable labels at the same coordinates.
+    function axisLabel(value, x, y, maxWidth) {
+      const label = document.createElement('span');
+      label.textContent = value;
+      label.style.color = ctx.fillStyle;
+      label.style.left = x + 'px';
+      label.style.top = (y - 10) + 'px';
+      const shift = ctx.textAlign === 'center' ? '-50%' : ctx.textAlign === 'right' ? '-100%' : '0';
+      const scale = maxWidth ? Math.min(1, maxWidth / ctx.measureText(value).width) : 1;
+      label.style.transformOrigin = ctx.textAlign === 'right' ? 'right' : 'center';
+      label.style.transform = 'translateX(' + shift + ') scaleX(' + scale + ')';
+      axis.append(label);
+    }
+
     function draw() {
       const width = canvas.clientWidth, height = canvas.clientHeight;
       const ratio = window.devicePixelRatio || 1;
+      axis.replaceChildren();
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -234,10 +252,10 @@
       ctx.fillStyle = "#cbd5e1";
       ctx.font = "12px system-ui";
       ctx.textAlign = "left";
-      ctx.fillText(isDiff && mode.value === "rate" ? "变化率 (%)" : isDiff ? "差值 (ms)" : "耗时 (ms)", 10, 19);
+      axisLabel(isDiff && mode.value === "rate" ? "变化率 (%)" : isDiff ? "差值 (ms)" : "耗时 (ms)", 10, 19);
       if (!Number.isFinite(min)) {
         ctx.textAlign = "center";
-        ctx.fillText("当前范围没有可绘制的数值", width / 2, height / 2);
+        axisLabel("当前范围没有可绘制的数值", width / 2, height / 2);
       } else {
         if (isDiff) { min = Math.min(0, min); max = Math.max(0, max); }
         const padding = (max - min || Math.abs(max) || 1) * .05;
@@ -253,7 +271,7 @@
           ctx.moveTo(left, y(value));
           ctx.lineTo(right, y(value));
           ctx.stroke();
-          ctx.fillText(format(Number(value.toPrecision(4))), left - 8, y(value) + 4, left - 10);
+          axisLabel(format(Number(value.toPrecision(4))), left - 8, y(value) + 4, left - 10);
         }
         if (isDiff) {
           ctx.strokeStyle = "#64748b";
@@ -286,9 +304,9 @@
       const ticks = Math.min(count, Math.max(2, Math.floor(plotWidth / 92)));
       for (let i = 0; i < ticks; i++) {
         const position = start + (ticks === 1 ? 0 : Math.round(i * (count - 1) / (ticks - 1)));
-        ctx.fillText(ranks[order[position]], x(position), height - 22, 64);
+        axisLabel(ranks[order[position]], x(position), height - 22, 64);
       }
-      ctx.fillText("Rank 编号", (left + right) / 2, height - 5);
+      axisLabel("Rank 编号", (left + right) / 2, height - 5);
     }
 
     function inspect(position, mouseY) {
@@ -368,11 +386,18 @@
       inspect(position);
     });
     canvas.addEventListener("pointermove", event => {
+      if (pinned || event.buttons) return;
       if (!geometry || event.offsetX < geometry.left - 2 || event.offsetX > geometry.right + 2
           || event.offsetY < geometry.top || event.offsetY > geometry.bottom) hideRank();
       else inspect(positionAt(event.offsetX), event.offsetY);
     });
-    canvas.addEventListener("pointerleave", hideRank);
+    canvas.addEventListener('click', () => {
+      if (pinned) hideRank();
+      else pinned = !tooltip.hidden;
+    });
+    canvas.parentElement.addEventListener('pointerleave', () => {
+      if (!pinned) hideRank();
+    });
     canvas.addEventListener("wheel", event => {
       if (!event.ctrlKey || !geometry || !count) return;
       event.preventDefault();

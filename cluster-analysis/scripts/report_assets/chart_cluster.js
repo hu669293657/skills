@@ -40,6 +40,7 @@
     return {
       backgroundColor: 'transparent', textStyle: { color: '#e2e8f0' },
       tooltip: Object.assign({
+        enterable: true, hideDelay: 350,
         trigger: 'axis', confine: true,
         axisPointer: { type: stackMode ? 'shadow' : 'line' },
         formatter(ps) {
@@ -75,7 +76,7 @@
 
   let chart = null;
   function render() {
-    chart = chart || echarts.init(holder);
+    chart = chart || echarts.init(holder, null, {renderer: 'svg'});
     chart.setOption(option(), true);
     holder.__chart = chart;
   }

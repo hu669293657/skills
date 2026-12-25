@@ -26,10 +26,11 @@
 .rank-timing .rt-plot { position: relative; margin-top: 10px; background: #0f172a; border: 1px solid #334155; border-radius: 6px; }
 .rank-timing canvas { display: block; width: 100%; height: 360px; box-sizing: border-box; }
 .rank-timing [data-rts=cursor] { position: absolute; width: 1px; border-left: 1px dashed #94a3b8; pointer-events: none; }
-.rank-timing [data-rts=tip] { position: absolute; width: min(14rem, 90%); box-sizing: border-box; pointer-events: none; padding: 9px 12px; background: #0f172a; border: 1px solid #64748b; border-radius: 5px; box-shadow: 0 4px 14px #020617a0; z-index: 1; }
+.rank-timing [data-rts=tip] { position: absolute; width: min(14rem, 90%); box-sizing: border-box; user-select: text; padding: 9px 12px; background: #0f172a; border: 1px solid #64748b; border-radius: 5px; box-shadow: 0 4px 14px #020617a0; z-index: 1; }
 .rank-timing [data-rts=tip] dl { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 5px 0 0; }
 .rank-timing [data-rts=tip] dd { text-align: right; margin: 0; font-variant-numeric: tabular-nums; }
 .rank-timing [data-rts=status], .rank-timing [data-rts=lookup-status] { color: #cbd5e1; margin: 5px 0; }
+.rank-axis span { position: absolute; white-space: nowrap; font: 12px/1 system-ui, sans-serif; cursor: text; }
 </style>
 <div class="rank-timing">
   <details data-rts="steps"><summary>选择 Step</summary><div data-rts="step-list"></div></details>
@@ -44,7 +45,8 @@
     <button type="submit">定位</button> <span data-rts="lookup-status" role="status"></span></form>
   <p data-rts="status" role="status"></p>
   <div class="rt-plot">
-    <canvas tabindex="0" aria-label="Rank 耗时走势图，使用左右方向键查看相邻卡"></canvas>
+    <canvas title="单击固定提示框以复制数据，再次单击取消固定" tabindex="0" aria-label="Rank 耗时走势图，使用左右方向键查看相邻卡"></canvas>
+    <div class="rank-axis"></div>
     <div data-rts="cursor" hidden></div>
     <div data-rts="tip" hidden><strong></strong><dl></dl></div>
   </div>
