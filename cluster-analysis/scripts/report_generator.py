@@ -847,6 +847,9 @@ def sec_advisor(advisor, mw, num='4'):
 </section>'''
 
 
+# Keep the raw analysis available to other consumers, outside the HTML report.
+HIDDEN_RECIPES = {'computational_op_masking'}
+
 # detail tables attached to each advanced-analysis category
 RECIPE_DETAIL_DEFS = {
     'decomposition_compare': [
@@ -856,9 +859,6 @@ RECIPE_DETAIL_DEFS = {
     'compute': [
         ('freq_analysis', 'freq_analysis — AI Core 频率分布（MHz）',
          ['metric', 'value(MHz)']),
-        ('masking', 'computational_op_masking — 计算通信掩盖（Top 20）',
-         ['step', 'rank', 'communication(us)', 'overlapped(us)',
-          'not_overlapped(us)', 'masking_ratio']),
     ],
     'communication': [
         ('slow_rank', 'slow_rank — 慢卡投票',
@@ -886,6 +886,7 @@ def sec_recipes(cluster_summary, mw, num='5'):
 <p class="text-slate-400 text-sm mb-3">各类同时列出分析结果、采集限制和明细入口。</p>''']
     crel = cluster_rel(mw)
     recipe_dir = os.path.join(cluster_dir(mw), 'recipes')
+    has_content = False
     for cat in categories:
         cat_title = cat.get('title', cat.get('key', ''))
         cat_parts = []
@@ -906,6 +907,8 @@ def sec_recipes(cluster_summary, mw, num='5'):
         available, limits = [], []
         for recipe in cat.get('recipes', []):
             name = recipe.get('name', '')
+            if name in HIDDEN_RECIPES:
+                continue
             status = recipe.get('status')
             if status == 'done':
                 label = esc(name)
@@ -924,8 +927,11 @@ def sec_recipes(cluster_summary, mw, num='5'):
             coverage += ('<details class="mt-2"><summary>查看本类数据限制</summary>'
                          '<ul class="text-sm pl-5 mt-2 list-disc">' + ''.join(limits) + '</ul></details>')
         if cat_parts or coverage:
+            has_content = True
             parts.append('<div class="card p-5 mt-4"><h3>' + esc(cat_title) + '</h3>'
                          + ''.join(cat_parts) + coverage + '</div>')
+    if not has_content:
+        return ''
     md_link = f'{crel}/recipes_summary.md'
     parts.append(f'<p class="text-xs text-slate-500 mt-2">完整汇总：'
                  f'<a href="{esc(md_link)}" target="_blank">recipes_summary.md</a> · '
@@ -1230,6 +1236,8 @@ def sec_appendix(mw, num='8'):
             for fp in glob.glob(os.path.join(directory, pattern)):
                 if os.path.isfile(fp):
                     rel = os.path.relpath(fp, directory).replace('\\', '/')
+                    if rel.startswith('recipes/') and rel.split('/')[1] in HIDDEN_RECIPES:
+                        continue
                     files.append((prefix + rel, os.path.getsize(fp)))
     tiles = []
     for rel, size in sorted(files):

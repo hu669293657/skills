@@ -22,6 +22,27 @@ class ChartMarkup(HTMLParser):
 
 
 class RecipeCoverageTests(unittest.TestCase):
+    def test_masking_is_absent_from_charts_coverage_and_appendix(self):
+        with tempfile.TemporaryDirectory() as directory:
+            recipes = Path(directory) / 'cluster_analysis_output' / 'recipes'
+            name = 'computational_op_masking'
+            for key in (name, 'freq_analysis'):
+                (recipes / key).mkdir(parents=True)
+                (recipes / key / f'{key}.csv').touch()
+            item = {'name': name, 'status': 'done'}
+            category = {'key': 'compute', 'title': '计算类', 'recipes': [item]}
+            summary = {'categories': [category], 'masking': [{'step': 1, 'rank': 0}]}
+            self.assertEqual(report.sec_recipes(summary, directory), '')
+            category['recipes'].append({'name': 'freq_analysis', 'status': 'done'})
+            for status in ('done', 'unsupported', 'failed'):
+                item['status'] = status
+                markup = report.sec_recipes(summary, directory) + report.sec_appendix(directory)
+                self.assertNotIn(name, markup)
+                self.assertNotIn('计算通信掩盖', markup)
+                self.assertIn('freq_analysis.csv', markup)
+                self.assertIn('recipes/freq_analysis/', markup)
+
+
     def test_category_with_outputs_but_no_curated_chart_exposes_coverage_and_files(self):
         with tempfile.TemporaryDirectory() as directory:
             export = Path(directory) / 'cluster_analysis_output' / 'recipes' / 'export_summary'
